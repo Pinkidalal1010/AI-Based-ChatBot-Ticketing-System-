@@ -1,0 +1,8 @@
+.env
+.env.exampleRemove-Item -Recurse -Force .git
+.venv/
+__pycache__/
+*.pyc
+instance/
+*.db
+.DS_Store

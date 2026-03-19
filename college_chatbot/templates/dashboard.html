@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — College Support System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0f1e; --surface:#111827; --card:#1a2236; --border:#1e2d45;
+    --accent:#3b82f6; --accent2:#06b6d4; --text:#e2e8f0; --muted:#64748b;
+    --danger:#ef4444; --success:#10b981; --warning:#f59e0b;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+  /* Topbar */
+  .topbar {
+    background:var(--surface); border-bottom:1px solid var(--border);
+    padding:0 28px; height:60px; display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:100;
+  }
+  .topbar-left { display:flex; align-items:center; gap:14px; }
+  .logo-icon { width:36px; height:36px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .topbar-left h1 { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; }
+  .topbar-left .badge { background:rgba(59,130,246,0.15); color:var(--accent); font-size:11px; padding:3px 10px; border-radius:20px; border:1px solid rgba(59,130,246,0.2); }
+  .topbar-right { display:flex; align-items:center; gap:12px; }
+  .btn-sm { padding:7px 14px; border-radius:8px; font-size:12px; font-weight:500; border:1px solid var(--border); background:var(--card); color:var(--muted); cursor:pointer; transition:0.15s; text-decoration:none; }
+  .btn-sm:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-danger { border-color:rgba(239,68,68,0.3); color:var(--danger); }
+  .btn-danger:hover { background:rgba(239,68,68,0.1); }
+
+  /* Layout */
+  .container { max-width:1300px; margin:0 auto; padding:28px 28px; }
+
+  /* Stats */
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:28px; }
+  .stat-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:22px 20px;
+    display:flex; align-items:center; gap:16px;
+    transition:transform 0.2s,border-color 0.2s;
+  }
+  .stat-card:hover { transform:translateY(-2px); border-color:var(--accent); }
+  .stat-icon {
+    width:48px; height:48px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-size:22px;
+  }
+  .stat-icon.blue  { background:rgba(59,130,246,0.15); }
+  .stat-icon.green { background:rgba(16,185,129,0.15); }
+  .stat-icon.red   { background:rgba(239,68,68,0.15); }
+  .stat-icon.amber { background:rgba(245,158,11,0.15); }
+  .stat-icon.cyan  { background:rgba(6,182,212,0.15); }
+  .stat-info .value { font-family:'Syne',sans-serif; font-size:26px; font-weight:700; }
+  .stat-info .label { font-size:12px; color:var(--muted); margin-top:2px; }
+
+  /* Dept breakdown */
+  .dept-section { margin-bottom:28px; }
+  .section-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .dept-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+  .dept-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:12px; padding:14px 16px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:13px;
+  }
+  .dept-card .dept-name { color:var(--text); }
+  .dept-card .dept-count {
+    background:rgba(59,130,246,0.15); color:var(--accent);
+    font-weight:600; font-size:12px; padding:3px 10px;
+    border-radius:20px;
+  }
+
+  /* Filters */
+  .filters {
+    display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;
+    align-items:center;
+  }
+  .filter-input, .filter-select {
+    padding:9px 14px; border-radius:10px;
+    background:var(--card); border:1px solid var(--border);
+    color:var(--text); font-family:'DM Sans',sans-serif; font-size:13px;
+    outline:none; transition:border-color 0.2s;
+  }
+  .filter-input { flex:1; min-width:200px; }
+  .filter-input:focus, .filter-select:focus { border-color:var(--accent); }
+  .filter-select option { background:var(--card); }
+  .filter-count { font-size:12px; color:var(--muted); margin-left:auto; }
+
+  /* Table */
+  .table-wrap {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; overflow:hidden;
+  }
+  .table-header {
+    padding:16px 20px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .table-header h3 { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; }
+
+  table { width:100%; border-collapse:collapse; }
+  thead tr { border-bottom:1px solid var(--border); }
+  thead th {
+    padding:12px 16px; text-align:left; font-size:11px;
+    font-weight:500; color:var(--muted); letter-spacing:0.5px; text-transform:uppercase;
+  }
+  tbody tr {
+    border-bottom:1px solid rgba(30,45,69,0.5);
+    transition:background 0.15s;
+  }
+  tbody tr:last-child { border:none; }
+  tbody tr:hover { background:rgba(59,130,246,0.04); }
+  td { padding:13px 16px; font-size:13px; vertical-align:middle; }
+
+  .ticket-id { font-family:'Syne',sans-serif; font-size:12px; font-weight:600; color:var(--accent); }
+  .student-info .name { font-weight:500; }
+  .student-info .roll { font-size:11px; color:var(--muted); }
+
+  .issue-text { max-width:240px; color:var(--text); line-height:1.4; }
+  .issue-text p { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px; }
+  .issue-text .summary { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px; }
+
+  .badge {
+    display:inline-block; padding:3px 10px; border-radius:20px;
+    font-size:11px; font-weight:500;
+  }
+  .badge-high     { background:rgba(239,68,68,0.15); color:#fca5a5; }
+  .badge-medium   { background:rgba(245,158,11,0.15); color:#fcd34d; }
+  .badge-low      { background:rgba(16,185,129,0.15); color:#6ee7b7; }
+  .badge-critical { background:rgba(239,68,68,0.3); color:var(--danger); }
+
+  .status-badge { padding:4px 12px; border-radius:20px; font-size:11px; font-weight:500; }
+  .status-open        { background:rgba(245,158,11,0.15); color:#fcd34d; }
+  .status-in-progress { background:rgba(59,130,246,0.15); color:#93c5fd; }
+  .status-resolved    { background:rgba(16,185,129,0.15); color:#6ee7b7; }
+  .status-closed      { background:rgba(100,116,139,0.15); color:#94a3b8; }
+
+  .dept-tag {
+    background:rgba(6,182,212,0.1); color:#67e8f9;
+    font-size:11px; padding:3px 8px; border-radius:6px;
+  }
+
+  select.status-select {
+    padding:5px 10px; border-radius:8px;
+    background:var(--surface); border:1px solid var(--border);
+    color:var(--text); font-size:12px; cursor:pointer;
+    outline:none; transition:border-color 0.2s;
+  }
+  select.status-select:focus { border-color:var(--accent); }
+
+  .no-tickets { text-align:center; padding:60px 20px; color:var(--muted); }
+  .no-tickets .icon { font-size:48px; margin-bottom:12px; }
+
+  .toast {
+    position:fixed; bottom:24px; right:24px;
+    background:var(--success); color:#fff;
+    padding:12px 20px; border-radius:10px;
+    font-size:13px; font-weight:500;
+    transform:translateY(80px); opacity:0;
+    transition:all 0.3s; z-index:999;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  @media(max-width:900px) { .stats-grid { grid-template-columns:repeat(2,1fr); } }
+  @media(max-width:600px) { .stats-grid { grid-template-columns:1fr; } .container { padding:16px; } }
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-icon">🎓</div>
+    <h1>Admin Dashboard</h1>
+    <span class="badge">Admin</span>
+  </div>
+  <div class="topbar-right">
+    <a href="{{ url_for('chat') }}" class="btn-sm">💬 Chat</a>
+    <a href="{{ url_for('logout') }}" class="btn-sm btn-danger">🚪 Logout</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue">🎫</div>
+      <div class="stat-info">
+        <div class="value">{{ total }}</div>
+        <div class="label">Total Tickets</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber">🟡</div>
+      <div class="stat-info">
+        <div class="value">{{ open_count }}</div>
+        <div class="label">Open Tickets</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">✅</div>
+      <div class="stat-info">
+        <div class="value">{{ resolved_count }}</div>
+        <div class="label">Resolved</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon red">🔥</div>
+      <div class="stat-info">
+        <div class="value">{{ high_priority }}</div>
+        <div class="label">High Priority Open</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon cyan">👨‍🎓</div>
+      <div class="stat-info">
+        <div class="value">{{ total_students }}</div>
+        <div class="label">Students Registered</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dept breakdown -->
+  {% if dept_stats %}
+  <div class="dept-section">
+    <div class="section-title">📊 Tickets by Department</div>
+    <div class="dept-grid">
+      {% for d in dept_stats %}
+      <div class="dept-card">
+        <span class="dept-name">{{ d.department or 'Unknown' }}</span>
+        <span class="dept-count">{{ d.count }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Filters -->
+  <div class="filters">
+    <input class="filter-input" id="searchInput" placeholder="🔍  Search by name, issue, ticket ID..." oninput="filterTable()">
+    <select class="filter-select" id="statusFilter" onchange="filterTable()">
+      <option value="">All Status</option>
+      <option value="Open">Open</option>
+      <option value="In Progress">In Progress</option>
+      <option value="Resolved">Resolved</option>
+      <option value="Closed">Closed</option>
+    </select>
+    <select class="filter-select" id="priorityFilter" onchange="filterTable()">
+      <option value="">All Priority</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
+    <select class="filter-select" id="deptFilter" onchange="filterTable()">
+      <option value="">All Departments</option>
+      {% for d in dept_stats %}
+      <option value="{{ d.department }}">{{ d.department }}</option>
+      {% endfor %}
+    </select>
+    <span class="filter-count" id="ticketCount">{{ tickets|length }} tickets</span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <div class="table-header">
+      <h3>All Support Tickets</h3>
+    </div>
+
+    {% if tickets %}
+    <div style="overflow-x:auto">
+    <table id="ticketsTable">
+      <thead>
+        <tr>
+          <th>Ticket ID</th>
+          <th>Student</th>
+          <th>Issue</th>
+          <th>Department</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr data-status="{{ t.status }}" data-priority="{{ t.priority }}" data-dept="{{ t.department }}">
+          <td><span class="ticket-id">{{ t.ticket_id }}</span></td>
+          <td>
+            <div class="student-info">
+              <div class="name">{{ t.student_name or '—' }}</div>
+              <div class="roll">{{ t.roll_number or t.email or '' }}</div>
+            </div>
+          </td>
+          <td>
+            <div class="issue-text">
+              <p title="{{ t.issue_description }}">{{ t.issue_description }}</p>
+              {% if t.keywords %}
+              <div class="summary">🏷 {{ t.keywords }}</div>
+              {% endif %}
+            </div>
+          </td>
+          <td><span class="dept-tag">{{ t.department or 'Admin' }}</span></td>
+          <td>
+            {% set p = t.priority or 'Medium' %}
+            <span class="badge badge-{{ p|lower }}">{{ p }}</span>
+          </td>
+          <td>
+            {% set s = t.status or 'Open' %}
+            {% set sc = s|lower|replace(' ','-') %}
+            <span class="status-badge status-{{ sc }}">{{ s }}</span>
+          </td>
+          <td style="font-size:11px;color:var(--muted);white-space:nowrap">
+            {{ t.created_at.strftime('%d %b %Y') if t.created_at else '—' }}
+          </td>
+          <td>
+            <select class="status-select" onchange="updateStatus('{{ t.ticket_id }}', this.value)">
+              {% for st in ['Open','In Progress','Resolved','Closed'] %}
+              <option value="{{ st }}" {% if t.status == st %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="no-tickets">
+      <div class="icon">🎫</div>
+      <p>No tickets yet. Students will appear here once they raise issues.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<div class="toast" id="toast">✅ Status updated!</div>
+
+<script>
+  function filterTable() {
+    const search   = document.getElementById('searchInput').value.toLowerCase();
+    const status   = document.getElementById('statusFilter').value;
+    const priority = document.getElementById('priorityFilter').value;
+    const dept     = document.getElementById('deptFilter').value;
+
+    const rows = document.querySelectorAll('#ticketsTable tbody tr');
+    let count = 0;
+
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      const rowStatus   = row.dataset.status;
+      const rowPriority = row.dataset.priority;
+      const rowDept     = row.dataset.dept;
+
+      const matchSearch   = !search   || text.includes(search);
+      const matchStatus   = !status   || rowStatus === status;
+      const matchPriority = !priority || rowPriority === priority;
+      const matchDept     = !dept     || rowDept === dept;
+
+      const show = matchSearch && matchStatus && matchPriority && matchDept;
+      row.style.display = show ? '' : 'none';
+      if (show) count++;
+    });
+
+    document.getElementById('ticketCount').textContent = count + ' tickets';
+  }
+
+  async function updateStatus(ticketId, newStatus) {
+    try {
+      const res = await fetch('/api/update_ticket', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ticket_id: ticketId, status: newStatus})
+      });
+      if (res.ok) showToast();
+    } catch(e) {
+      alert('Failed to update status. Please try again.');
+    }
+  }
+
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>

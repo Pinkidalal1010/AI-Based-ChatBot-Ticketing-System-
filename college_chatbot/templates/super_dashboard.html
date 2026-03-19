@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Admin Dashboard — College Support System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/super_dashboard.css') }}">
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo-icon">👑</div>
+      <h1>Super Admin Dashboard</h1>
+      <span class="badge">Full Access</span>
+    </div>
+    <div class="topbar-right">
+      <a href="{{ url_for('create_admin') }}" class="btn-sm btn-accent">+ Create Admin</a>
+      <a href="{{ url_for('logout') }}" class="btn-sm btn-danger">🚪 Logout</a>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">🎫</div>
+        <div class="stat-info">
+          <div class="value">{{ total }}</div>
+          <div class="label">Total Tickets</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">🟡</div>
+        <div class="stat-info">
+          <div class="value">{{ open_count }}</div>
+          <div class="label">Open Tickets</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div class="stat-info">
+          <div class="value">{{ resolved_count }}</div>
+          <div class="label">Resolved</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red">🔥</div>
+        <div class="stat-info">
+          <div class="value">{{ high_priority }}</div>
+          <div class="label">High Priority Open</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon cyan">👨‍🎓</div>
+        <div class="stat-info">
+          <div class="value">{{ total_students }}</div>
+          <div class="label">Students Registered</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">🛡️</div>
+        <div class="stat-info">
+          <div class="value">{{ admins|length }}</div>
+          <div class="label">Department Admins</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Department Admins Section -->
+    <div class="section">
+      <div class="section-header">
+        <h2>🛡️ Department Admins</h2>
+        <a href="{{ url_for('create_admin') }}" class="btn-sm btn-accent">+ Add New Admin</a>
+      </div>
+
+      {% if admins %}
+      <div class="admins-grid">
+        {% for admin in admins %}
+        <div class="admin-card">
+          <div class="admin-top">
+            <div class="admin-avatar">🛡️</div>
+            <div class="admin-info">
+              <div class="admin-name">{{ admin.name }}</div>
+              <div class="admin-username">@{{ admin.username }}</div>
+            </div>
+          </div>
+          <div class="admin-dept">{{ admin.department or 'No Department' }}</div>
+          <div class="admin-email">{{ admin.email }}</div>
+          <form method="POST" action="{{ url_for('delete_admin', admin_id=admin.id) }}"
+                onsubmit="return confirm('Delete this admin?')">
+            <button type="submit" class="btn-delete">🗑 Delete Admin</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🛡️</div>
+        <p>No department admins yet. <a href="{{ url_for('create_admin') }}">Create one now</a></p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Department Breakdown -->
+    {% if dept_stats %}
+    <div class="section">
+      <div class="section-header">
+        <h2>📊 Tickets by Department</h2>
+      </div>
+      <div class="dept-grid">
+        {% for d in dept_stats %}
+        <div class="dept-card">
+          <span class="dept-name">{{ d.department or 'Unknown' }}</span>
+          <span class="dept-count">{{ d.count }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- All Tickets -->
+    <div class="section">
+      <div class="section-header">
+        <h2>🎫 All Tickets</h2>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters">
+        <input class="filter-input" id="searchInput"
+               placeholder="🔍  Search by name, issue, ticket ID..."
+               oninput="filterTable()">
+        <select class="filter-select" id="statusFilter" onchange="filterTable()">
+          <option value="">All Status</option>
+          <option>Open</option>
+          <option>In Progress</option>
+          <option>Resolved</option>
+          <option>Closed</option>
+        </select>
+        <select class="filter-select" id="priorityFilter" onchange="filterTable()">
+          <option value="">All Priority</option>
+          <option>High</option>
+          <option>Medium</option>
+          <option>Low</option>
+        </select>
+        <select class="filter-select" id="deptFilter" onchange="filterTable()">
+          <option value="">All Departments</option>
+          {% for d in dept_stats %}
+          <option value="{{ d.department }}">{{ d.department }}</option>
+          {% endfor %}
+        </select>
+        <span class="filter-count" id="ticketCount">{{ tickets|length }} tickets</span>
+      </div>
+
+      {% if tickets %}
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table id="ticketsTable">
+            <thead>
+              <tr>
+                <th>Ticket ID</th>
+                <th>Student</th>
+                <th>Issue</th>
+                <th>Department</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Update</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in tickets %}
+              <tr data-status="{{ t.status }}"
+                  data-priority="{{ t.priority }}"
+                  data-dept="{{ t.department }}">
+                <td><span class="ticket-id">{{ t.ticket_id }}</span></td>
+                <td>
+                  <div class="student-name">{{ t.student_name or '—' }}</div>
+                  <div class="student-roll">{{ t.roll_number or t.email or '' }}</div>
+                </td>
+                <td>
+                  <div class="issue-text" title="{{ t.issue_description }}">
+                    {{ t.issue_description }}
+                  </div>
+                  {% if t.keywords %}
+                  <div class="issue-keywords">🏷 {{ t.keywords }}</div>
+                  {% endif %}
+                </td>
+                <td><span class="dept-tag">{{ t.department or 'Admin' }}</span></td>
+                <td>
+                  {% set p = t.priority or 'Medium' %}
+                  <span class="badge-priority badge-{{ p|lower }}">{{ p }}</span>
+                </td>
+                <td>
+                  {% set s  = t.status or 'Open' %}
+                  {% set sc = s|lower|replace(' ', '-') %}
+                  <span class="status-badge status-{{ sc }}">{{ s }}</span>
+                </td>
+                <td class="date-cell">
+                  {{ t.created_at.strftime('%d %b %Y') if t.created_at else '—' }}
+                </td>
+                <td>
+                  <select class="status-select"
+                          onchange="updateStatus('{{ t.ticket_id }}', this.value)">
+                    {% for st in ['Open', 'In Progress', 'Resolved', 'Closed'] %}
+                    <option value="{{ st }}" {% if t.status == st %}selected{% endif %}>
+                      {{ st }}
+                    </option>
+                    {% endfor %}
+                  </select>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🎫</div>
+        <p>No tickets yet.</p>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">✅ Status updated!</div>
+
+  <script src="{{ url_for('static', filename='js/super_dashboard.js') }}"></script>
+</body>
+</html>

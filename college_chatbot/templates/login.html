@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — College Support System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --card: #1a2236;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --danger: #ef4444;
+    --success: #10b981;
+    --warning: #f59e0b;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Animated background */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove { to { background-position: 50px 50px; } }
+
+  .blob {
+    position: fixed; border-radius: 50%; filter: blur(80px); z-index: 0; opacity: 0.15;
+  }
+  .blob-1 { width:400px; height:400px; background:var(--accent); top:-100px; left:-100px; animation: float1 8s ease-in-out infinite; }
+  .blob-2 { width:300px; height:300px; background:var(--accent2); bottom:-80px; right:-80px; animation: float2 10s ease-in-out infinite; }
+  @keyframes float1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,40px)} }
+  @keyframes float2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-30px,-30px)} }
+
+  .container {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 960px;
+    width: 95%;
+    min-height: 560px;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+    animation: slideUp 0.5s ease;
+  }
+  @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+  /* Left panel */
+  .left-panel {
+    background: linear-gradient(145deg, #0f172a, #1e3a5f);
+    padding: 50px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .left-panel::before {
+    content:'';
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(59,130,246,0.15), transparent 60%);
+  }
+  .brand { position: relative; z-index: 1; }
+  .brand-icon {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; margin-bottom: 20px;
+    box-shadow: 0 8px 20px rgba(59,130,246,0.4);
+  }
+  .brand h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 800;
+    color: #fff; line-height: 1.2;
+  }
+  .brand p { color: #94a3b8; font-size: 13px; margin-top: 6px; }
+
+  .features { position: relative; z-index: 1; }
+  .feature-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    margin-bottom: 22px;
+  }
+  .feature-icon {
+    width: 36px; height: 36px; min-width: 36px;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .feature-text h4 { font-size: 13px; font-weight: 600; color: #e2e8f0; }
+  .feature-text p  { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+  .left-footer { position: relative; z-index: 1; }
+  .left-footer p { font-size: 11px; color: #475569; }
+
+  /* Right panel */
+  .right-panel {
+    background: var(--card);
+    padding: 50px 45px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .right-panel h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px; font-weight: 700;
+    color: #fff; margin-bottom: 6px;
+  }
+  .right-panel p.subtitle { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+
+  /* Flash messages */
+  .alert {
+    padding: 12px 16px; border-radius: 10px;
+    font-size: 13px; margin-bottom: 20px;
+    border-left: 3px solid;
+  }
+  .alert-danger  { background: rgba(239,68,68,0.1); border-color: var(--danger); color: #fca5a5; }
+  .alert-success { background: rgba(16,185,129,0.1); border-color: var(--success); color: #6ee7b7; }
+  .alert-warning { background: rgba(245,158,11,0.1); border-color: var(--warning); color: #fcd34d; }
+  .alert-info    { background: rgba(59,130,246,0.1); border-color: var(--accent); color: #93c5fd; }
+
+  .form-group { margin-bottom: 20px; }
+  label { display: block; font-size: 12px; font-weight: 500; color: #94a3b8; margin-bottom: 8px; letter-spacing: 0.5px; text-transform: uppercase; }
+  input {
+    width: 100%;
+    padding: 13px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+  }
+  input::placeholder { color: #374151; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent), #2563eb);
+    border: none; border-radius: 12px;
+    color: #fff; font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 15px rgba(59,130,246,0.35);
+    margin-top: 8px;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(59,130,246,0.45);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  .divider { text-align: center; color: var(--muted); font-size: 12px; margin: 22px 0; position: relative; }
+  .divider::before, .divider::after {
+    content:''; position: absolute; top: 50%;
+    width: 42%; height: 1px; background: var(--border);
+  }
+  .divider::before { left: 0; }
+  .divider::after  { right: 0; }
+
+  .register-link {
+    text-align: center; font-size: 13px; color: var(--muted);
+  }
+  .register-link a {
+    color: var(--accent); text-decoration: none; font-weight: 500;
+  }
+  .register-link a:hover { text-decoration: underline; }
+
+  .quick-login {
+    display: flex; gap: 10px; margin-bottom: 24px;
+  }
+  .quick-btn {
+    flex: 1; padding: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--muted);
+    font-size: 12px; cursor: pointer;
+    transition: all 0.2s; text-align: center;
+  }
+  .quick-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(59,130,246,0.05); }
+  .quick-btn span { display: block; font-size: 10px; color: #475569; margin-top: 2px; }
+
+  @media (max-width: 700px) {
+    .container { grid-template-columns: 1fr; }
+    .left-panel { display: none; }
+    .right-panel { padding: 40px 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<div class="container">
+  <!-- Left -->
+  <div class="left-panel">
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <h1>College AI<br>Support System</h1>
+      <p>Intelligent helpdesk powered by AI + NLP</p>
+    </div>
+    <div class="features">
+      <div class="feature-item">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-text">
+          <h4>AI-Powered Solutions</h4>
+          <p>Get instant answers to 12+ issue categories</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-text">
+          <h4>NLP Understanding</h4>
+          <p>Smart classification of your problems</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🎫</div>
+        <div class="feature-text">
+          <h4>Auto Ticket Generation</h4>
+          <p>Unresolved issues escalated automatically</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">📊</div>
+        <div class="feature-text">
+          <h4>Admin Dashboard</h4>
+          <p>Real-time tracking and analytics</p>
+        </div>
+      </div>
+    </div>
+    <div class="left-footer">
+      <p>© 2025 College Support System • AI + NLP Powered</p>
+    </div>
+  </div>
+
+  <!-- Right -->
+  <div class="right-panel">
+    <h2>Welcome Back 👋</h2>
+    <p class="subtitle">Sign in to access your support portal</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+   
+<!-- Role selector -->
+<div class="quick-login">
+  <div class="quick-btn" id="btn-admin" onclick="selectRole('admin')">
+    🛡️ Admin
+    <span>Administrative Login</span>
+  </div>
+  <div class="quick-btn" id="btn-student" onclick="selectRole('student')">
+    🎓 Student
+    <span>Student Login</span>
+  </div>
+</div>
+    <form method="POST">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" id="username" placeholder="Enter your username" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" id="password" placeholder="Enter your password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn-primary">Sign In →</button>
+    </form>
+
+    <div class="divider">or</div>
+
+    <p class="register-link">
+      Don't have an account? <a href="{{ url_for('register') }}">Create one free</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  function fillAdmin() {
+    document.getElementById('username').value = 'admin';
+    document.getElementById('password').value = 'admin123';
+  }
+  function fillStudent() {
+    document.getElementById('username').focus();
+  }
+</script>
+</body>
+</html>

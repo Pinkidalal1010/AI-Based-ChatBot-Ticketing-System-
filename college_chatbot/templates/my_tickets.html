@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Tickets — College Support System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0a0f1e; --surface:#111827; --card:#1a2236; --border:#1e2d45; --accent:#3b82f6; --accent2:#06b6d4; --text:#e2e8f0; --muted:#64748b; --success:#10b981; --warning:#f59e0b; --danger:#ef4444; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+  .topbar {
+    background:var(--surface); border-bottom:1px solid var(--border);
+    padding:0 28px; height:60px; display:flex; align-items:center; justify-content:space-between;
+  }
+  .topbar-left { display:flex; align-items:center; gap:12px; }
+  .logo-icon { width:36px; height:36px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .topbar-left h1 { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; }
+  .btn-sm { padding:7px 14px; border-radius:8px; font-size:12px; border:1px solid var(--border); background:var(--card); color:var(--muted); cursor:pointer; transition:0.15s; text-decoration:none; }
+  .btn-sm:hover { border-color:var(--accent); color:var(--accent); }
+
+  .container { max-width:1000px; margin:0 auto; padding:32px 24px; }
+  h2 { font-family:'Syne',sans-serif; font-size:22px; font-weight:700; margin-bottom:6px; }
+  .subtitle { color:var(--muted); font-size:13px; margin-bottom:28px; }
+
+  .ticket-list { display:flex; flex-direction:column; gap:14px; }
+  .ticket-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:20px 22px;
+    transition:border-color 0.2s, transform 0.2s;
+  }
+  .ticket-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+
+  .ticket-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; flex-wrap:wrap; gap:8px; }
+  .ticket-id { font-family:'Syne',sans-serif; font-size:13px; font-weight:600; color:var(--accent); }
+  .ticket-date { font-size:11px; color:var(--muted); }
+
+  .ticket-issue { font-size:14px; color:var(--text); line-height:1.5; margin-bottom:12px; }
+
+  .ticket-tags { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .tag { padding:3px 10px; border-radius:20px; font-size:11px; font-weight:500; }
+  .tag-dept     { background:rgba(6,182,212,0.1);  color:#67e8f9; }
+  .tag-high     { background:rgba(239,68,68,0.15); color:#fca5a5; }
+  .tag-medium   { background:rgba(245,158,11,0.15);color:#fcd34d; }
+  .tag-low      { background:rgba(16,185,129,0.15);color:#6ee7b7; }
+  .tag-keywords { background:rgba(59,130,246,0.1); color:#93c5fd; }
+
+  .status-badge { padding:4px 12px; border-radius:20px; font-size:11px; font-weight:500; }
+  .status-open        { background:rgba(245,158,11,0.15); color:#fcd34d; }
+  .status-in-progress { background:rgba(59,130,246,0.15); color:#93c5fd; }
+  .status-resolved    { background:rgba(16,185,129,0.15); color:#6ee7b7; }
+  .status-closed      { background:rgba(100,116,139,0.15);color:#94a3b8; }
+
+  .ticket-solution {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:12px 14px;
+    font-size:12px; color:#94a3b8; line-height:1.6;
+    margin-top:10px;
+  }
+  .ticket-solution strong { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:0.5px; }
+
+  .empty-state { text-align:center; padding:80px 20px; color:var(--muted); }
+  .empty-state .icon { font-size:52px; margin-bottom:14px; }
+  .empty-state h3 { font-family:'Syne',sans-serif; font-size:18px; color:var(--text); margin-bottom:8px; }
+  .empty-state a { color:var(--accent); text-decoration:none; font-weight:500; }
+
+  .collapsible { cursor:pointer; color:var(--accent); font-size:12px; margin-top:8px; display:inline-block; }
+  .solution-body { display:none; }
+  .solution-body.open { display:block; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-icon">🎓</div>
+    <h1>My Support Tickets</h1>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a href="{{ url_for('chat') }}" class="btn-sm">💬 New Chat</a>
+    <a href="{{ url_for('logout') }}" class="btn-sm">🚪 Logout</a>
+  </div>
+</div>
+
+<div class="container">
+  <h2>My Tickets</h2>
+  <p class="subtitle">Hello {{ name }} — here are all your support requests</p>
+
+  {% if tickets %}
+  <div class="ticket-list">
+    {% for t in tickets %}
+    <div class="ticket-card">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-id">{{ t.ticket_id }}</div>
+          <div class="ticket-date">📅 {{ t.created_at.strftime('%d %b %Y, %I:%M %p') if t.created_at else '—' }}</div>
+        </div>
+        {% set s = t.status or 'Open' %}
+        {% set sc = s|lower|replace(' ','-') %}
+        <span class="status-badge status-{{ sc }}">{{ s }}</span>
+      </div>
+
+      <div class="ticket-issue">{{ t.issue_description }}</div>
+
+      <div class="ticket-tags">
+        {% if t.department %}
+        <span class="tag tag-dept">🏢 {{ t.department }}</span>
+        {% endif %}
+        {% if t.priority %}
+          {% set p = t.priority|lower %}
+          <span class="tag tag-{{ p }}">⚡ {{ t.priority }} Priority</span>
+        {% endif %}
+        {% if t.keywords %}
+        <span class="tag tag-keywords">🏷 {{ t.keywords }}</span>
+        {% endif %}
+      </div>
+
+      {% if t.ai_solution %}
+      <span class="collapsible" onclick="toggleSolution(this)">▶ View AI Solution</span>
+      <div class="ticket-solution solution-body">
+        <strong>AI Suggested Solution</strong><br><br>
+        {{ t.ai_solution }}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">🎫</div>
+    <h3>No tickets yet</h3>
+    <p>You haven't raised any support tickets. <a href="{{ url_for('chat') }}">Start a chat</a> to get help or create a ticket.</p>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  function toggleSolution(el) {
+    const body = el.nextElementSibling;
+    body.classList.toggle('open');
+    el.textContent = body.classList.contains('open') ? '▼ Hide AI Solution' : '▶ View AI Solution';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Admin — College Support System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/super_dashboard.css') }}">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo-icon">👑</div>
+      <h1>Create Department Admin</h1>
+      <span class="badge">Super Admin</span>
+    </div>
+    <div class="topbar-right">
+      <a href="{{ url_for('super_dashboard') }}" class="btn-sm">← Back to Dashboard</a>
+      <a href="{{ url_for('logout') }}" class="btn-sm btn-danger">🚪 Logout</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="form-card">
+
+      <div class="form-header">
+        <div class="form-icon">🛡️</div>
+        <div>
+          <h2>New Department Admin</h2>
+          <p>This admin will only see tickets from their department</p>
+        </div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST">
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Full Name <span class="required">*</span></label>
+            <input type="text" name="name" placeholder="e.g. Rajesh Kumar" required>
+          </div>
+          <div class="form-group">
+            <label>Email Address <span class="required">*</span></label>
+            <input type="email" name="email" placeholder="admin@college.edu" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Department <span class="required">*</span></label>
+          <select name="department" required>
+            <option value="">Select Department</option>
+            <option value="IT Support">IT Support</option>
+            <option value="Hostel Department">Hostel Department</option>
+            <option value="Accounts Department">Accounts Department</option>
+            <option value="Examination Cell">Examination Cell</option>
+            <option value="Library Department">Library Department</option>
+            <option value="Transport Department">Transport Department</option>
+            <option value="Placement Cell">Placement Cell</option>
+            <option value="Medical Center">Medical Center</option>
+            <option value="Sports & Student Affairs">Sports & Student Affairs</option>
+            <option value="Admission Office">Admission Office</option>
+            <option value="Scholarship Cell">Scholarship Cell</option>
+            <option value="Student Affairs">Student Affairs</option>
+            <option value="Administration">Administration</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Username <span class="required">*</span></label>
+            <input type="text" name="username" placeholder="Choose a username" required>
+          </div>
+          <div class="form-group">
+            <label>Password <span class="required">*</span></label>
+            <input type="password" name="password" placeholder="Min. 6 characters" required>
+          </div>
+        </div>
+
+        <div class="info-box">
+          ℹ️ This admin will only be able to see and manage tickets from their assigned department.
+        </div>
+
+        <button type="submit" class="btn-primary">Create Department Admin →</button>
+
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>
